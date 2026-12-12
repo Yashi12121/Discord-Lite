@@ -2,7 +2,7 @@ name: Publish Discord Lite
 on:
   push:
     branches: [main]
-    paths: ['latest.json']
+    paths: ['latest.json', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,7 +10,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Verify signed patch and publish
@@ -23,7 +23,7 @@ jobs:
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           setup="DiscordLiteSetup-$v.exe"
           patch="DiscordLite-$v.exe.gz"
-          test "$(sha256sum "$setup")" = "$(cat "$setup.sha256")"
+          test "$(sha256sum "$setup")" = "$(tr -d '\r' < "$setup.sha256")"
           node <<'JS'
           const {createPublicKey,createHash,verify}=require('node:crypto')
           const {version,sha256,signature}=require('./latest.json')
@@ -32,6 +32,7 @@ jobs:
           const message=Buffer.from(['DiscordLite/windows-x64/v1',version,hash].join('\n'))
           if(hash!==sha256 || !verify(null,message,key,Buffer.from(signature,'base64'))) process.exit(1)
           JS
+          if gh release view "v$v" >/dev/null 2>&1; then exit 0; fi
           gh release create "v$v" --target "$GITHUB_SHA" --latest --title "Discord Lite $v" \
             --notes "Windows x64. Download $setup for a new installation. Discord Lite 0.4.49 and later can update automatically on restart." \
             "$setup" "$setup.sha256" "$patch" latest.json LICENSE THIRD_PARTY_NOTICES.md
