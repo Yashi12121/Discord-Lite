@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Windows runtime components
+
+Microsoft Edge WebView2 Loader and Evergreen Bootstrapper are Microsoft components.
+[Microsoft WebView2 distribution](https://developer.microsoft.com/microsoft-edge/webview2/)
+and [license terms](https://www.nuget.org/packages/Microsoft.Web.WebView2/License).
+
+The MinGW build links the GNU C++ runtime under the
+[GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html).
+See the [MinGW-w64 project](https://www.mingw-w64.org/) for its runtime components.
+
 ## Serein
 
 Parts of Discord Lite are adapted from [Serein](https://github.com/ViceVerse-cz/Serein)
